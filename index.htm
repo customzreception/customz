@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ADMIN – CUSTOMZ Orders</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#111;
+    color:white;
+    padding:20px;
+}
+h1{text-align:center;}
+.note{
+    background:#222;
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+.order{
+    background:#1f1f1f;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+    border:1px solid #444;
+}
+.star{
+    width:160px;
+    display:block;
+    margin:10px 0;
+    filter:drop-shadow(0 0 6px black);
+}
+.delete-btn{
+    background:#ea4335;
+    border:none;
+    color:white;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.clear-btn{
+    background:#fbbc05;
+    border:none;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-bottom:15px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📦 CUSTOMZ – Orders</h1>
+<div class="note">📝 1 Ninja Star = 3 Papers</div>
+
+<button class="clear-btn" onclick="clearAll()">Clear All Orders</button>
+
+<div id="orders"></div>
+
+<script>
+function renderOrders(){
+    const box=document.getElementById("orders");
+    box.innerHTML="";
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+
+    if(orders.length===0){
+        box.innerHTML="<p>No orders yet.</p>";
+        return;
+    }
+
+    orders.forEach((o,i)=>{
+        const div=document.createElement("div");
+        div.className="order";
+        div.innerHTML=`
+            <b>Name:</b> ${o.name}<br>
+            <b>Grade:</b> ${o.grade}<br>
+            <b>Section:</b> ${o.section}<br>
+            <b>Time:</b> ${o.time}
+
+            <svg class="star" viewBox="0 0 100 100">
+                <polygon points="50,5 60,40 50,50 40,40" fill="${o.colorA}" stroke="black"/>
+                <polygon points="50,95 60,60 50,50 40,60" fill="${o.colorA}" stroke="black"/>
+                <polygon points="5,50 40,40 50,50 40,60" fill="${o.colorB}" stroke="black"/>
+                <polygon points="95,50 60,40 50,50 60,60" fill="${o.colorB}" stroke="black"/>
+            </svg>
+
+            <button class="delete-btn" onclick="deleteOrder(${i})">Delete</button>
+        `;
+        box.appendChild(div);
+    });
+}
+
+function deleteOrder(index){
+    let orders=JSON.parse(localStorage.getItem("orders"))||[];
+    if(confirm("Delete this order?")){
+        orders.splice(index,1);
+        localStorage.setItem("orders",JSON.stringify(orders));
+        renderOrders();
+    }
+}
+
+function clearAll(){
+    if(confirm("Delete ALL orders?")){
+        localStorage.removeItem("orders");
+        renderOrders();
+    }
+}
+
+/* ✅ AUTO REFRESH */
+window.addEventListener("storage",renderOrders);
+
+renderOrders();
+</script>
+
+</body>
+</html>
